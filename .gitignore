@@ -1,0 +1,12 @@
+# Generated timestamped audit reports (keep sample-report.txt tracked)
+reports/audit-report-*.txt
+*.log
+
+# OS and editor metadata
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.vscode/
+.idea/

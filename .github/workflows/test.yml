@@ -1,0 +1,56 @@
+name: Linux Security Audit CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  audit-test:
+    name: Syntax Check & Ubuntu Runner Audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check Bash syntax (bash -n)
+        run: |
+          bash -n audit.sh
+          for script in checks/*.sh; do
+            echo "Checking syntax: ${script}"
+            bash -n "$script"
+          done
+
+      - name: Run ShellCheck if available
+        run: |
+          if command -v shellcheck >/dev/null 2>&1; then
+            shellcheck audit.sh checks/*.sh
+          else
+            echo "shellcheck is not installed; skipping static lint."
+          fi
+
+      - name: Make scripts executable and verify CLI help
+        run: |
+          chmod +x audit.sh checks/*.sh
+          ./audit.sh --help
+
+      - name: Run Linux security audit tool
+        run: |
+          ./audit.sh
+
+      - name: Display generated audit report in workflow logs
+        run: |
+          report_file=$(ls -1t reports/audit-report-*.txt | head -n 1)
+          echo "=== Showing report: ${report_file} ==="
+          cat "$report_file"
+
+      - name: Upload audit report as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-security-audit-report
+          path: reports/audit-report-*.txt
+          if-no-files-found: error
+          retention-days: 30
