@@ -321,7 +321,7 @@ print_header() {
     print_plain " Linux Server Hardening & Security Audit Report (v${SCRIPT_VERSION})"
     print_plain "======================================================================"
     print_plain " Hostname   : ${host_name}"
-    print_plain " OS         : ${OS_PRETTY} (family: ${OS_FAMILY})"
+    print_plain " OS         : ${OS_PRETTY} (family: $(get_os_family))"
     print_plain " Run By     : ${run_user} (UID: ${EUID:-$(id -u)})"
     print_plain " Timestamp  : ${run_time}"
     print_plain " Mode       : Read-only security audit (no system changes performed)"
